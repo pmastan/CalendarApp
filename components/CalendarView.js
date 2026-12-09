@@ -40,6 +40,20 @@ const CATEGORY_LABELS = {
   event: "Your Event",
 };
 
+// Default icons if a festival does not have an icon.
+const CATEGORY_ICONS = {
+  hindu: "🪔",
+  national: "🇮🇳",
+  islamic: "🌙",
+  christian: "✝️",
+  sikh: "🪯",
+  event: "📌",
+};
+
+const getFestivalIcon = (festival) => {
+  return festival.icon || CATEGORY_ICONS[festival.category] || "🎉";
+};
+
 const formatDate = (date) => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -174,7 +188,9 @@ export default function CalendarView({
 
   // Custom calendar date cell
   const renderCalendarDay = ({ date, state }) => {
-    if (!date) return <View style={styles.dayCell} />;
+    if (!date) {
+      return <View style={styles.dayCell} />;
+    }
 
     const dateString = date.dateString;
 
@@ -209,22 +225,44 @@ export default function CalendarView({
           {date.day}
         </Text>
 
-        {/* Festival names */}
+        {/* Festival icons and names */}
         {dayFestivals.slice(0, 2).map((festival, index) => (
-          <Text
+          <View
             key={`${festival.name}-${index}`}
-            numberOfLines={2}
-            style={[
-              styles.dayFestivalName,
-              {
-                color: isSelected
-                  ? "#FFFFFF"
-                  : CATEGORY_COLORS[festival.category] || "#7C3AED",
-              },
-            ]}
+            style={{
+              width: "100%",
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              paddingHorizontal: 1,
+              marginTop: 1,
+            }}
           >
-            {festival.shortName || festival.name}
-          </Text>
+            <Text
+              style={{
+                fontSize: 9,
+                marginRight: 2,
+              }}
+            >
+              {getFestivalIcon(festival)}
+            </Text>
+
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.dayFestivalName,
+                {
+                  flexShrink: 1,
+                  fontSize: 8,
+                  color: isSelected
+                    ? "#FFFFFF"
+                    : CATEGORY_COLORS[festival.category] || "#7C3AED",
+                },
+              ]}
+            >
+              {festival.shortName || festival.name}
+            </Text>
+          </View>
         ))}
 
         {/* More festivals indicator */}
@@ -301,7 +339,7 @@ export default function CalendarView({
         </TouchableOpacity>
       </View>
 
-      {/* CALENDAR WITH FESTIVAL NAMES */}
+      {/* CALENDAR WITH FESTIVAL ICONS */}
       <Calendar
         key={currentMonth.substring(0, 7)}
         current={currentMonth}
@@ -349,37 +387,69 @@ export default function CalendarView({
           {formattedSelectedDate}
         </Text>
 
+        {/* Festival cards with icons */}
         {selectedDateFestivals.map((festival, index) => (
           <View
             key={`${festival.name}-${index}`}
-            style={styles.festivalCard}
+            style={[
+              styles.festivalCard,
+              {
+                alignItems: "center",
+              },
+            ]}
           >
+            {/* Category color */}
             <View
               style={[
                 styles.festivalColor,
                 {
                   backgroundColor:
-                    CATEGORY_COLORS[festival.category],
+                    CATEGORY_COLORS[festival.category] || "#7C3AED",
                 },
               ]}
             />
 
+            {/* Festival icon */}
+            <View
+              style={{
+                width: 42,
+                height: 42,
+                borderRadius: 12,
+                backgroundColor:
+                  `${CATEGORY_COLORS[festival.category] || "#7C3AED"}15`,
+                justifyContent: "center",
+                alignItems: "center",
+                marginRight: 12,
+              }}
+            >
+              <Text style={{ fontSize: 25 }}>
+                {getFestivalIcon(festival)}
+              </Text>
+            </View>
+
+            {/* Festival information */}
             <View style={{ flex: 1 }}>
               <Text style={styles.festivalName}>
                 {festival.name}
               </Text>
 
               <Text style={styles.festivalCategory}>
-                {CATEGORY_LABELS[festival.category]}
+                {CATEGORY_LABELS[festival.category] || "Festival"}
               </Text>
             </View>
           </View>
         ))}
 
+        {/* USER EVENTS */}
         {selectedDateEvents.map((event, index) => (
           <View
             key={event.id || `${event.title}-${index}`}
-            style={styles.festivalCard}
+            style={[
+              styles.festivalCard,
+              {
+                alignItems: "center",
+              },
+            ]}
           >
             <View
               style={[
@@ -387,6 +457,21 @@ export default function CalendarView({
                 { backgroundColor: CATEGORY_COLORS.event },
               ]}
             />
+
+            {/* Event icon */}
+            <View
+              style={{
+                width: 42,
+                height: 42,
+                borderRadius: 12,
+                backgroundColor: "#A8557F15",
+                justifyContent: "center",
+                alignItems: "center",
+                marginRight: 12,
+              }}
+            >
+              <Text style={{ fontSize: 25 }}>📌</Text>
+            </View>
 
             <View style={{ flex: 1 }}>
               <Text style={styles.festivalName}>
@@ -401,6 +486,7 @@ export default function CalendarView({
           </View>
         ))}
 
+        {/* EMPTY STATE */}
         {selectedDateFestivals.length === 0 &&
           selectedDateEvents.length === 0 && (
             <Text style={styles.emptyText}>
@@ -514,6 +600,7 @@ export default function CalendarView({
           </View>
         </View>
       </Modal>
+
     </View>
   );
 }
