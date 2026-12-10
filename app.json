@@ -4,14 +4,17 @@
     "name": "CalendarApp",
     "slug": "calendar-app",
     "version": "1.0.0",
+    
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "icon": "./assets/LOGO.png",
+
     "platforms": [
       "android",
       "ios",
       "web"
     ],
+
     "plugins": [
       [
         "expo-location",
@@ -20,6 +23,7 @@
         }
       ]
     ],
+
     "android": {
       "package": "com.mastan.calendarapp",
       "versionCode": 1,
@@ -29,14 +33,17 @@
         "backgroundColor": "#970c10"
       }
     },
+
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.mastan.calendarapp"
     },
+
     "web": {
       "bundler": "metro",
       "favicon": "./assets/LOGO.png"
     },
+
     "extra": {
       "eas": {
         "projectId": "8867163f-78d8-48d5-9dce-5541c3711dee"
