@@ -7,7 +7,7 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
 
-    "icon": "./assets/images.jpg",
+    "icon": "./assets/LOGO.jpg",
 
     "platforms": [
       "android",
@@ -15,12 +15,21 @@
       "web"
     ],
 
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow Aspire Smart Calendar to access your location to show local sunrise and sunset timings."
+        }
+      ]
+    ],
+
     "android": {
       "package": "com.mastan.calendarapp",
       "versionCode": 1,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images.jpg",
-        "backgroundColor": "#FFFFFF"
+        "foregroundImage": "./assets/LOGO.jpg",
+        "backgroundImage": "./assets/BG-LOGO.png"
       }
     },
 
@@ -31,7 +40,7 @@
 
     "web": {
       "bundler": "metro",
-      "favicon": "./assets/images.jpg"
+      "favicon": "./assets/LOGO.jpg"
     },
 
     "extra": {

@@ -1,8 +1,10 @@
 
 import React from "react";
+
 import {
   View,
   Text,
+  Image,
   TouchableOpacity,
 } from "react-native";
 
@@ -25,31 +27,48 @@ export default function Header({
   return (
     <View style={styles.container}>
       <View style={styles.headerContent}>
+
         {/* Aspire Branding */}
         <View style={styles.brandRow}>
+
+          {/* Company Logo */}
           <View style={styles.logoContainer}>
-            <Text style={styles.logoText}>A</Text>
+            <Image
+              source={require("../assets/LOGO.jpg")}
+              style={styles.logoImage}
+              resizeMode="contain"
+            />
           </View>
 
+          {/* Company Name */}
           <View>
-            <Text style={styles.brand}>ASPIRE</Text>
+            <Text style={styles.brand}>
+              ASPIRE
+            </Text>
+
             <Text style={styles.brandSubtitle}>
               SMART PLANNING
             </Text>
           </View>
+
         </View>
 
-       <View style={styles.titleDateRow}>
-  <Text style={styles.title}>Calendar</Text>
+        {/* Calendar Title and Date */}
+        <View style={styles.titleDateRow}>
+          <Text style={styles.title}>
+            Calendar
+          </Text>
 
-  <Text style={styles.date}>
-    {formattedDate}
-  </Text>
-</View>
+          <Text style={styles.date}>
+            {formattedDate}
+          </Text>
+        </View>
+
       </View>
 
       {/* Top Right Icons */}
       <View style={styles.topRightIcons}>
+
         {/* Notification */}
         <TouchableOpacity
           style={styles.iconButton}
@@ -59,8 +78,9 @@ export default function Header({
           <Ionicons
             name="notifications-outline"
             size={24}
-            color="#7C3AED"
+            color="#970c10"
           />
+
           <View style={styles.notificationDot} />
         </TouchableOpacity>
 
@@ -73,7 +93,7 @@ export default function Header({
           <Ionicons
             name="calendar-outline"
             size={24}
-            color="#7C3AED"
+            color="#970c10"
           />
         </TouchableOpacity>
 
@@ -86,9 +106,10 @@ export default function Header({
           <Ionicons
             name="menu-outline"
             size={28}
-            color="#7C3AED"
+            color="#970c10"
           />
         </TouchableOpacity>
+
       </View>
     </View>
   );

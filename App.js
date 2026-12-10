@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
   Alert,
   ScrollView,
+  Platform,
 } from "react-native";
 
 import * as Notifications from "expo-notifications";
@@ -45,18 +46,24 @@ export default function App() {
   const [editingEvent, setEditingEvent] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Load events and prepare notification reminders.
+  // Cross-platform message helper.
+  const showMessage = (title, message) => {
+    if (Platform.OS === "web") {
+      window.alert(`${title}\n\n${message}`);
+    } else {
+      Alert.alert(title, message);
+    }
+  };
+
+  // Load saved events and initialize notifications.
   useEffect(() => {
     let isMounted = true;
 
     const loadEvents = async () => {
-      let loadedEvents = [];
-
       try {
-        // Load saved events first.
         const savedEvents = await getEvents();
 
-        loadedEvents = Array.isArray(savedEvents)
+        let loadedEvents = Array.isArray(savedEvents)
           ? savedEvents
           : [];
 
@@ -64,7 +71,6 @@ export default function App() {
           setEvents(loadedEvents);
         }
 
-        // Notification setup should not prevent event loading.
         try {
           await configureNotifications();
 
@@ -78,7 +84,6 @@ export default function App() {
             for (let i = 0; i < updatedEvents.length; i++) {
               const event = updatedEvents[i];
 
-              // Zero means the user selected No Reminder.
               const reminderMinutes =
                 event.reminderMinutes === undefined
                   ? 30
@@ -106,17 +111,13 @@ export default function App() {
                     changed = true;
                   }
                 } catch (error) {
-                  console.log(
-                    "Reminder scheduling failed:",
-                    error
-                  );
+                  console.log("Reminder scheduling error:", error);
                 }
               }
             }
 
             if (changed) {
               await saveEvents(updatedEvents);
-
               loadedEvents = updatedEvents;
 
               if (isMounted) {
@@ -124,11 +125,8 @@ export default function App() {
               }
             }
           }
-        } catch (notificationError) {
-          console.log(
-            "Notification initialization error:",
-            notificationError
-          );
+        } catch (error) {
+          console.log("Notification initialization error:", error);
         }
       } catch (error) {
         console.log("Event loading error:", error);
@@ -136,9 +134,9 @@ export default function App() {
         if (isMounted) {
           setEvents([]);
 
-          Alert.alert(
+          showMessage(
             "Storage Error",
-            "Unable to read saved events. Please check your storage setup and try again."
+            "Unable to read saved events. Please check your storage setup."
           );
         }
       } finally {
@@ -167,7 +165,7 @@ export default function App() {
     setModalVisible(true);
   };
 
-  // Create or update event and schedule selected reminder.
+  // Save or update event.
   const handleSaveEvent = async (eventData) => {
     const isEditing = Boolean(editingEvent);
 
@@ -177,7 +175,7 @@ export default function App() {
         : eventData.id || String(Date.now());
 
       const existingEvent = events.find(
-        (item) => item.id === eventId
+        (item) => String(item.id) === String(eventId)
       );
 
       const reminderMinutes = Number(
@@ -191,7 +189,7 @@ export default function App() {
         notificationId: null,
       };
 
-      // Cancel old reminder before replacing it.
+      // Cancel previous notification when editing.
       if (existingEvent?.notificationId) {
         try {
           await cancelEventReminder(
@@ -205,7 +203,7 @@ export default function App() {
       let permissionGranted = false;
       let reminderScheduled = false;
 
-      // Schedule only when a reminder is selected.
+      // Schedule new reminder.
       if (reminderMinutes > 0 && eventToSave.time) {
         try {
           permissionGranted =
@@ -229,14 +227,14 @@ export default function App() {
         }
       }
 
-      // Update or add event.
       const updatedEvents = isEditing
         ? events.map((item) =>
-            item.id === eventId ? eventToSave : item
+            String(item.id) === String(eventId)
+              ? eventToSave
+              : item
           )
         : [...events, eventToSave];
 
-      // Save to local storage.
       await saveEvents(updatedEvents);
 
       setEvents(updatedEvents);
@@ -244,27 +242,27 @@ export default function App() {
       setEditingEvent(null);
 
       if (reminderMinutes === 0) {
-        Alert.alert(
+        showMessage(
           "Success",
           "Event saved without a notification reminder."
         );
       } else if (!eventToSave.time) {
-        Alert.alert(
+        showMessage(
           "Event Saved",
           "Event saved, but a reminder needs a valid event time."
         );
       } else if (!permissionGranted) {
-        Alert.alert(
+        showMessage(
           "Event Saved",
-          "Notifications are disabled. Enable notification permission in your phone settings to receive reminders."
+          "Notifications are disabled. Enable notification permission on your device."
         );
       } else if (!reminderScheduled) {
-        Alert.alert(
+        showMessage(
           "Event Saved",
-          "A reminder could not be scheduled. Check that the selected reminder time is still in the future."
+          "A reminder could not be scheduled. Check that the reminder time is in the future."
         );
       } else {
-        Alert.alert(
+        showMessage(
           "Success",
           isEditing
             ? "Event updated and reminder scheduled successfully."
@@ -274,18 +272,81 @@ export default function App() {
     } catch (error) {
       console.log("Save event error:", error);
 
-      Alert.alert(
+      showMessage(
         "Error",
         "Unable to save your event. Please try again."
       );
     }
   };
 
-  // Delete event and cancel its reminder.
-  const handleDeleteEvent = (event) => {
+  // Delete event.
+  const handleDeleteEvent = async (event) => {
+    if (!event || event.id === undefined || event.id === null) {
+      showMessage("Error", "Invalid event. Event ID is missing.");
+      return;
+    }
+
+    const deleteConfirmed = async () => {
+      try {
+        // Cancel the reminder if one exists.
+        if (event.notificationId) {
+          try {
+            await cancelEventReminder(event.notificationId);
+          } catch (error) {
+            console.log("Notification cancellation error:", error);
+          }
+        }
+
+        // Remove the selected event.
+        const updatedEvents = events.filter(
+          (item) => String(item.id) !== String(event.id)
+        );
+
+        // Check whether the event was found.
+        if (updatedEvents.length === events.length) {
+          showMessage(
+            "Delete Failed",
+            "The selected event could not be found. Please refresh the app and try again."
+          );
+          return;
+        }
+
+        // Save the updated list before updating the screen.
+        await saveEvents(updatedEvents);
+
+        setEvents(updatedEvents);
+
+        showMessage(
+          "Success",
+          `"${event.title || "Event"}" was deleted successfully.`
+        );
+      } catch (error) {
+        console.log("Delete event error:", error);
+
+        showMessage(
+          "Delete Failed",
+          "Unable to delete this event. Please try again."
+        );
+      }
+    };
+
+    // Web browser confirmation.
+    if (Platform.OS === "web") {
+      const confirmed = window.confirm(
+        `Are you sure you want to delete "${event.title || "this event"}"?`
+      );
+
+      if (confirmed) {
+        await deleteConfirmed();
+      }
+
+      return;
+    }
+
+    // Android and iOS confirmation.
     Alert.alert(
       "Delete Event",
-      `Are you sure you want to delete "${event.title}"?`,
+      `Are you sure you want to delete "${event.title || "this event"}"?`,
       [
         {
           text: "Cancel",
@@ -294,35 +355,7 @@ export default function App() {
         {
           text: "Delete",
           style: "destructive",
-          onPress: async () => {
-            try {
-              if (event.notificationId) {
-                await cancelEventReminder(
-                  event.notificationId
-                );
-              }
-
-              const updatedEvents = events.filter(
-                (item) => item.id !== event.id
-              );
-
-              await saveEvents(updatedEvents);
-
-              setEvents(updatedEvents);
-
-              Alert.alert(
-                "Success",
-                "Event and its reminder deleted successfully."
-              );
-            } catch (error) {
-              console.log("Delete event error:", error);
-
-              Alert.alert(
-                "Error",
-                "Unable to delete event. Please try again."
-              );
-            }
-          },
+          onPress: deleteConfirmed,
         },
       ]
     );
@@ -332,10 +365,7 @@ export default function App() {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator
-          size="large"
-          color="#7C3AED"
-        />
+        <ActivityIndicator size="large" color="#7C3AED" />
 
         <Text style={styles.loadingText}>
           Loading Calendar...
@@ -353,14 +383,12 @@ export default function App() {
 
       {currentScreen === "home" ? (
         <>
-          {/* Fixed Header */}
           <View style={styles.fixedHeader}>
             <Header
               onEventsPress={() => setCurrentScreen("events")}
             />
           </View>
 
-          {/* Scrollable Calendar */}
           <ScrollView
             style={styles.homeScreen}
             contentContainerStyle={styles.homeContent}
@@ -395,7 +423,6 @@ export default function App() {
         />
       )}
 
-      {/* Create / Edit Event Modal */}
       <EventFormModal
         visible={modalVisible}
         event={editingEvent}

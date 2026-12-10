@@ -1,7 +1,7 @@
 
 const colors = {
   // Primary branding
-  primary: "#7257E8",
+  primary: "#970c10",
   primaryDark: "#5940C9",
 
   // ASPIRE brand

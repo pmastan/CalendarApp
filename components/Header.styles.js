@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 40,
     paddingBottom: 25,
-    backgroundColor: colors.blue || "blue",
+    backgroundColor: "#d9c199",
   },
 
   headerContent: {
@@ -27,12 +27,12 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 13,
-    backgroundColor: "#7C3AED",
+    backgroundColor: "#970c10",
     justifyContent: "center",
     alignItems: "center",
     marginRight: 10,
     elevation: 4,
-    shadowColor: "#7C3AED",
+    shadowColor: "#970c10",
     shadowOpacity: 0.2,
     shadowRadius: 5,
     shadowOffset: {
@@ -47,24 +47,27 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
   },
 
-  brand: {
-    fontSize: 15,
-    fontWeight: "bold",
-    letterSpacing: 2,
-    color: "white",
-  },
+ brand: {
+  fontSize: 15,
+  fontWeight: "bold",
+  letterSpacing: 2,
+  color: "#970c10",
+  marginLeft: 10, // Space between logo and text
+},
 
   brandSubtitle: {
     fontSize: 8,
     letterSpacing: 2,
-    color: "white",
+    color: "#970c10",
     marginTop: 3,
+      marginLeft: 10, // Space between logo and text
+
   },
 
   title: {
     fontSize: 29,
     fontWeight: "bold",
-    color:  "white",
+    color:  "#970c10",
   },
 
   subtitle: {
@@ -75,7 +78,7 @@ const styles = StyleSheet.create({
 
   date: {
     fontSize: 12,
-    color: "white",
+    color: "#970c10",
     fontWeight: "600",
     
   },
@@ -91,7 +94,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 13,
-    backgroundColor: colors.lightPurple || "#F3E8FF",
+    backgroundColor: "white",
     justifyContent: "center",
     alignItems: "center",
     position: "relative",
@@ -106,8 +109,24 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: "#EF4444",
     borderWidth: 1,
-    borderColor: "#FFFFFF",
+    borderColor: "#970c10",
   },
+  
+logoContainer: {
+  width: 35,
+  height: 35,
+  borderRadius: 15,
+  overflow: "hidden",
+  justifyContent: "center",
+  alignItems: "center",
+  backgroundColor: "white",
+},
+
+logoImage: {
+  width: "100%",
+  height: "100%",
+},
+
   
 });
 
