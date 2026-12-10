@@ -539,7 +539,7 @@ export default function CalendarView({
       <View style={styles.brandHeader}>
         <View style={styles.logoContainer}>
           <Image
-            source={require("../assets/LOGO.jpg")}
+            source={require("../assets/LOGO.png")}
             style={styles.logoImage}
             resizeMode="contain"
           />

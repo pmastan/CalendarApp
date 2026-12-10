@@ -149,7 +149,7 @@ export default function EventsScreen({
           <View style={styles.brandContainer}>
             <View style={styles.logoContainer}>
               <Image
-                source={require("../assets/LOGO.jpg")}
+                source={require("../assets/LOGO.png")}
                 style={styles.logo}
                 resizeMode="contain"
               />
@@ -409,6 +409,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#F8F6FC",
+   
   },
 
   header: {
@@ -423,6 +424,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.08,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
+    paddingTop:40,
   },
 
   headerTop: {
